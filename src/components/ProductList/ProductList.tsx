@@ -1,31 +1,17 @@
 import { useEffect, useState, useMemo } from "react";
-import type { Product } from "../../types/Product";
-import { getProducts } from "../../services/api";
+import { useProductStore } from "../../store/useProductStore";
 import "./ProductList.scss";
 
 export const ProductList = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { products, loading, error, fetchProducts, removeProduct } = useProductStore();
 
   const [filterCategory, setFilterCategory] = useState("");
   const [filterMaxPrice, setFilterMaxPrice] = useState<number | "">("");
   const [filterStatus, setFilterStatus] = useState("");
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const data = await getProducts();
-        setProducts(data);
-      } catch (err) {
-        setError("Erro ao carregar os produtos.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchProducts();
-  }, []);
+  }, [fetchProducts]);
 
   const uniqueCategories = useMemo(() => {
     return Array.from(new Set(products.map((p) => p.category)));
@@ -41,6 +27,15 @@ export const ProductList = () => {
     });
   }, [products, filterCategory, filterMaxPrice, filterStatus]);
 
+  const handleDelete = async (id: string, name: string) => {
+    if (window.confirm(`Tem certeza que deseja excluir o produto "${name}"?`)) {
+      try {
+        await removeProduct(id);
+      } catch (err) {
+        alert("Não foi possível excluir o produto. Tente novamente.");
+      }
+    }
+  };
 
   if (loading) return <p className="loading-text">Carregando produtos...</p>;
   if (error) return <p className="error-text">{error}</p>;
@@ -107,7 +102,12 @@ export const ProductList = () => {
               
               <div className="card-actions">
                 <button className="edit-btn">Editar</button>
-                <button className="delete-btn">Excluir</button>
+                <button 
+                  className="delete-btn"
+                  onClick={() => handleDelete(product.id, product.name)}
+                >
+                  Excluir
+                </button>
               </div>
             </div>
           ))
