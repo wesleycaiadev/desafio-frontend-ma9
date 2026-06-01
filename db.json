@@ -1,0 +1,20 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Teclado Mecânico",
+      "category": "Eletrônicos",
+      "price": 350.00,
+      "status": "Ativo",
+      "createdAt": "2026-06-01T10:00:00Z"
+    },
+    {
+      "id": "2",
+      "name": "Cadeira de Escritório",
+      "category": "Móveis",
+      "price": 899.90,
+      "status": "Inativo",
+      "createdAt": "2026-06-01T10:05:00Z"
+    }
+  ]
+}
