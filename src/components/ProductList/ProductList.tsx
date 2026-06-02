@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useProductStore } from "../../store/useProductStore";
+import { ProductForm } from "../ProductForm/ProductForm";
+import type { Product } from "../../types/Product";
 import "./ProductList.scss";
 
 export const ProductList = () => {
@@ -8,6 +10,9 @@ export const ProductList = () => {
   const [filterCategory, setFilterCategory] = useState("");
   const [filterMaxPrice, setFilterMaxPrice] = useState<number | "">("");
   const [filterStatus, setFilterStatus] = useState("");
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [productToEdit, setProductToEdit] = useState<Product | null>(null);
 
   useEffect(() => {
     fetchProducts();
@@ -27,6 +32,21 @@ export const ProductList = () => {
     });
   }, [products, filterCategory, filterMaxPrice, filterStatus]);
 
+  const handleOpenCreateModal = () => {
+    setProductToEdit(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (product: Product) => {
+    setProductToEdit(product);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setProductToEdit(null);
+    setIsModalOpen(false);
+  };
+
   const handleDelete = async (id: string, name: string) => {
     if (window.confirm(`Tem certeza que deseja excluir o produto "${name}"?`)) {
       try {
@@ -42,7 +62,12 @@ export const ProductList = () => {
 
   return (
     <div className="product-list-container">
-      <h2>Lista de Produtos</h2>
+      <header className="list-header">
+        <h2>Lista de Produtos</h2>
+        <button className="add-product-btn" onClick={handleOpenCreateModal}>
+          + Novo Produto
+        </button>
+      </header>
 
       <div className="filters-container">
         <div className="filter-group">
@@ -101,7 +126,12 @@ export const ProductList = () => {
               </span>
               
               <div className="card-actions">
-                <button className="edit-btn">Editar</button>
+                <button 
+                  className="edit-btn" 
+                  onClick={() => handleOpenEditModal(product)}
+                >
+                  Editar
+                </button>
                 <button 
                   className="delete-btn"
                   onClick={() => handleDelete(product.id, product.name)}
@@ -115,6 +145,10 @@ export const ProductList = () => {
           <p className="no-results">Nenhum produto encontrado com estes filtros.</p>
         )}
       </div>
+
+      {isModalOpen && (
+        <ProductForm productToEdit={productToEdit} onClose={handleCloseModal} />
+      )}
     </div>
   );
 };

@@ -4,7 +4,7 @@
       "id": "1",
       "name": "Teclado Mecânico",
       "category": "Eletrônicos",
-      "price": 350.00,
+      "price": 350,
       "status": "Ativo",
       "createdAt": "2026-06-01T10:00:00Z"
     },
@@ -12,9 +12,18 @@
       "id": "2",
       "name": "Cadeira de Escritório",
       "category": "Móveis",
-      "price": 899.90,
+      "price": 899.9,
       "status": "Inativo",
       "createdAt": "2026-06-01T10:05:00Z"
+    },
+    {
+      "name": "Celular ",
+      "category": "Eletronico",
+      "price": 2500,
+      "status": "Ativo",
+      "createdAt": "2026-06-02T00:14:21.241Z",
+      "id": "-0XGaMtQTz8"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
