@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useProductStore } from "../../store/useProductStore";
 import type { Product, ProductFormData } from "../../types/Product";
 import "./ProductForm.scss";
@@ -8,18 +8,73 @@ interface ProductFormProps {
   onClose: () => void;
 }
 
+const CATEGORIES = [
+  "Eletrônicos",
+  "Moda",
+  "Casa",
+  "Beleza",
+  "Esporte",
+  "Alimentação",
+];
+
 export const ProductForm = ({ productToEdit, onClose }: ProductFormProps) => {
   const { addProduct, editProduct } = useProductStore();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<ProductFormData>({
     name: productToEdit?.name || "",
-    category: productToEdit?.category || "",
+    description: productToEdit?.description || "",
+    category: productToEdit?.category || "Eletrônicos",
     price: productToEdit?.price || 0,
+    stock: productToEdit?.stock ?? 0,
     status: productToEdit?.status || "Ativo",
+    imageUrl: productToEdit?.imageUrl || "",
   });
 
+  const [imagePreview, setImagePreview] = useState<string | null>(
+    productToEdit?.imageUrl || null,
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({
+        ...prev,
+        imageUrl: "O arquivo precisa ser uma imagem (JPG, PNG, WEBP).",
+      }));
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({
+        ...prev,
+        imageUrl: "A imagem não pode ultrapassar 5 MB.",
+      }));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      setImagePreview(base64);
+      setFormData((prev) => ({ ...prev, imageUrl: base64 }));
+      setErrors((prev) => {
+        const { imageUrl, ...rest } = prev;
+        return rest;
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    setImagePreview(null);
+    setFormData((prev) => ({ ...prev, imageUrl: "" }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -67,7 +122,7 @@ export const ProductForm = ({ productToEdit, onClose }: ProductFormProps) => {
   };
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal-content">
         <header className="modal-header">
           <h2>{productToEdit ? "Editar Produto" : "Novo Produto"}</h2>
@@ -77,11 +132,13 @@ export const ProductForm = ({ productToEdit, onClose }: ProductFormProps) => {
         </header>
 
         <form onSubmit={handleSubmit} className="product-form">
+          {}
           <div className="form-group">
             <label htmlFor="name">Nome do Produto</label>
             <input
               type="text"
               id="name"
+              placeholder="Ex: Fone NC-Pro X3"
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
@@ -93,40 +150,113 @@ export const ProductForm = ({ productToEdit, onClose }: ProductFormProps) => {
             )}
           </div>
 
+          {}
           <div className="form-group">
-            <label htmlFor="category">Categoria</label>
+            <label htmlFor="description">Descrição curta</label>
             <input
               type="text"
+              id="description"
+              placeholder="Ex: Noise cancelling, 30h bateria"
+              value={formData.description || ""}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+            />
+          </div>
+
+          {}
+          <div className="form-group">
+            <label htmlFor="category">Categoria</label>
+            <select
               id="category"
-              placeholder="Ex: Eletrônicos, Móveis..."
               value={formData.category}
               onChange={(e) =>
                 setFormData({ ...formData, category: e.target.value })
               }
-              className={errors.category ? "error-input" : ""}
-            />
-            {errors.category && (
-              <span className="error-message">{errors.category}</span>
-            )}
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
           </div>
 
+          {}
           <div className="form-group">
-            <label htmlFor="price">Preço (R$)</label>
-            <input
-              type="number"
-              id="price"
-              step="0.01"
-              value={formData.price || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, price: Number(e.target.value) })
-              }
-              className={errors.price ? "error-input" : ""}
-            />
-            {errors.price && (
-              <span className="error-message">{errors.price}</span>
+            <label>Foto do Produto <span className="label-optional">(opcional)</span></label>
+            <div
+              className={`image-upload-area ${errors.imageUrl ? "error-input" : ""}`}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {imagePreview ? (
+                <div className="image-preview-wrapper">
+                  <img src={imagePreview} alt="Preview" />
+                  <button
+                    type="button"
+                    className="remove-image-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveImage();
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ) : (
+                <div className="upload-placeholder">
+                  <span className="upload-icon">📷</span>
+                  <span>Clique para selecionar uma imagem</span>
+                  <span className="upload-hint">JPG, PNG ou WEBP — máx. 5 MB</span>
+                </div>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                style={{ display: "none" }}
+              />
+            </div>
+            {errors.imageUrl && (
+              <span className="error-message">{errors.imageUrl}</span>
             )}
           </div>
 
+          {}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="price">Preço (R$)</label>
+              <input
+                type="number"
+                id="price"
+                step="0.01"
+                placeholder="0,00"
+                value={formData.price || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, price: Number(e.target.value) })
+                }
+                className={errors.price ? "error-input" : ""}
+              />
+              {errors.price && (
+                <span className="error-message">{errors.price}</span>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="stock">Estoque</label>
+              <input
+                type="number"
+                id="stock"
+                min="0"
+                placeholder="0"
+                value={formData.stock ?? ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, stock: e.target.value ? Number(e.target.value) : 0 })
+                }
+              />
+            </div>
+          </div>
+
+          {}
           <div className="form-group">
             <label htmlFor="status">Status</label>
             <select
@@ -145,10 +275,7 @@ export const ProductForm = ({ productToEdit, onClose }: ProductFormProps) => {
           </div>
 
           {errors.submit && (
-            <div
-              className="error-message submit-error"
-              style={{ textAlign: "right", margin: "10px 0" }}
-            >
+            <div className="error-message submit-error">
               {errors.submit}
             </div>
           )}

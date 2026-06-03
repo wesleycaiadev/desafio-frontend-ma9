@@ -2,27 +2,58 @@
   "products": [
     {
       "id": "1",
-      "name": "Teclado Mecânico",
+      "name": "Fone NC-Pro X3",
+      "description": "Noise cancelling, 30h bateria",
       "category": "Eletrônicos",
-      "price": 350,
+      "price": 489.9,
+      "stock": 42,
       "status": "Ativo",
-      "createdAt": "2026-06-01T10:00:00Z"
+      "createdAt": "2026-05-10T10:00:00Z",
+      "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80"
     },
     {
       "id": "2",
-      "name": "Cadeira de Escritório",
-      "category": "Móveis",
-      "price": 899.9,
-      "status": "Inativo",
-      "createdAt": "2026-06-01T10:05:00Z"
+      "name": "Tênis Runner Lite",
+      "description": "Amortecimento EVA, palmilha ortopédica",
+      "category": "Moda",
+      "price": 329,
+      "stock": 8,
+      "status": "Ativo",
+      "createdAt": "2026-05-11T14:30:00Z",
+      "imageUrl": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80"
     },
     {
-      "name": "Celular ",
-      "category": "Eletronico",
-      "price": 2500,
+      "id": "7",
+      "name": "Smartwatch S4",
+      "description": "GPS, SpO2, AMOLED 1.4\"",
+      "category": "Eletrônicos",
+      "price": 799,
+      "stock": 5,
       "status": "Ativo",
-      "createdAt": "2026-06-02T00:14:21.241Z",
-      "id": "-0XGaMtQTz8"
+      "createdAt": "2026-05-16T13:00:00Z",
+      "imageUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80"
+    },
+    {
+      "id": "8",
+      "name": "Mochila Urban 30L",
+      "description": "Impermeável, compartimento notebook",
+      "category": "Moda",
+      "price": 189,
+      "stock": 31,
+      "status": "Ativo",
+      "createdAt": "2026-05-17T10:30:00Z",
+      "imageUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80"
+    },
+    {
+      "id": "10",
+      "name": "Perfume Oud 50ml",
+      "description": "Fragrância amadeirada, longa fixação",
+      "category": "Beleza",
+      "price": 299,
+      "stock": 6,
+      "status": "Ativo",
+      "createdAt": "2026-05-19T09:00:00Z",
+      "imageUrl": "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=500&q=80"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
