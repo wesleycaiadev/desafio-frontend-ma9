@@ -1,59 +1,43 @@
 # Gerenciador de Produtos MA9
 
-Aplicação front-end desenvolvida como solução para o desafio técnico da MA9. Consiste em um painel administrativo voltado para o gerenciamento de um catálogo de produtos de um e-commerce, focado em performance, tipagem estática e usabilidade.
+Aplicação Front-end desenvolvida como solução para um desafio técnico de gerenciamento de catálogo de produtos.
 
----
+## Destaques
 
-## Tecnologias Utilizadas
+- CRUD de produtos com persistência em uma API mock.
+- Visualização em tabela e grid de cards.
+- Busca, filtros por categoria e faixa de preço.
+- Validação de formulários e formatação monetária em BRL.
+- Estado global isolado por domínio com Zustand.
+- Animações de interface com GSAP.
+- Testes de componentes e comportamento.
 
-- **React + Vite**
-- **TypeScript**
-- **Zustand:** Gerenciamento de estado global.
-- **GSAP:** Animações e transições de interface.
-- **Sass (SCSS):** Estilização componentizada.
-- **JSON-Server:** Mock de API RESTful para ambiente de desenvolvimento.
+## Stack
 
----
+`React` `Vite` `TypeScript` `Zustand` `GSAP` `SCSS` `JSON Server` `Vitest`
 
-## Como executar o projeto localmente
+## Arquitetura
 
-**1. Clone o repositório e instale as dependências:**
+A camada de serviço concentra a comunicação com a API. O estado persistente de produtos utiliza Zustand; filtros, modais e alternância de visualização ficam locais aos componentes que os controlam.
 
-```bash
-git clone [https://github.com/wesleycaiadev/desafio-frontend-ma9.git](https://github.com/wesleycaiadev/desafio-frontend-ma9.git)
+Essa separação mantém o fluxo previsível e evita colocar todo estado de interface em uma store global.
+
+## Desenvolvimento local
+
+`bash
+git clone https://github.com/wesleycaiadev/desafio-frontend-ma9.git
 cd desafio-frontend-ma9
 npm install
-2. Inicie o Servidor da API (JSON-Server):
-Em um terminal, rode o comando abaixo para iniciar o banco de dados simulado na porta 3001:
-
-Bash
-npm run server
-(Nota: Certifique-se de que o script "server": "json-server --watch db.json --port 3001" esteja configurado no seu package.json. Caso contrário, utilize npx json-server --watch db.json --port 3001)
-
-3. Inicie o Front-end:
-Abra um novo terminal e inicie a aplicação:
-
-Bash
 npm run dev
-Acesse a aplicação no navegador através do link gerado (geralmente http://localhost:5173).
+`
 
-Funcionalidades
-CRUD Integrado: Criação, leitura, atualização e exclusão de produtos persistidos no JSON-Server.
+O comando inicia o Vite e o JSON Server. A interface fica normalmente em `http://localhost:5173` e a API mock em `http://localhost:3001`.
 
-Dual-View: Alternância instantânea entre visualização em Tabela (foco em dados) e Grid de Cards (foco visual).
+## Comandos úteis
 
-Filtros Avançados: Busca textual, categoria e faixa de preço.
-
-Indicadores Visuais: Barra de progresso de estoque e formatação monetária (BRL).
-
-Validações: Tratamento de erros e validação de formulários (criação/edição).
-
-Arquitetura e Decisões Técnicas
-Para este desafio, optei por uma arquitetura focada na separação de responsabilidades (SoC) e otimização de renderização:
-
-Separação de Camadas: A lógica de comunicação com a API foi abstraída em uma camada de serviço (services/api.ts). O Zustand foi adotado exclusivamente para o estado global da entidade Product, mantendo o fluxo limpo e sem o boilerplate do Redux. Estados efêmeros de interface (filtros, modais, alternância de views) foram isolados localmente com useState.
-
-Performance: Operações de mapeamento de dados (como a extração dinâmica de categorias únicas e filtros em tempo real) foram envolvidas no hook useMemo, prevenindo recálculos desnecessários durante os ciclos de renderização do React.
-
-Design e UI/UX: A interface foge do padrão genérico de dashboards, adotando um estilo clean focado em escaneabilidade. Foram aplicados "Ghost Buttons" e "Hover Reveals" na tabela para ocultar ações destrutivas até que o usuário foque na linha, reduzindo a carga cognitiva. O GSAP foi integrado para lidar com entradas fluídas e a Splash Screen inicial.
-```
+`bash
+npm run build
+npm run lint
+npm run test
+npm run preview
+`
